@@ -42,8 +42,8 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--address", default="0.0.0.0")
-    parser.add_argument("--port", type=int, default=8800)
+    parser.add_argument("--bind", default="0.0.0.0")
+    parser.add_argument("-p", "--port", type=int, default=8800)
     parser.add_argument("directory", nargs='?', default=os.getcwd())
     args = parser.parse_args()
 
@@ -61,7 +61,7 @@ def main():
     port = args.port
     while port < args.port + 100:
         try:
-            httpd = HTTPServer((args.address, port), Handler)
+            httpd = HTTPServer((args.bind, port), Handler)
             break
         except PermissionError:
             print(f"cheese: cannot bind to port {port}.", file=sys.stderr)
@@ -78,13 +78,13 @@ def main():
                     print(f"cheese: no free port found in range {args.port}-{args.port + 99}.", file=sys.stderr)
                     sys.exit(1)
             elif e.errno == EADDRNOTAVAIL:
-                print(f"cheese: cannot bind to address {args.address}:{port}.", file=sys.stderr)
+                print(f"cheese: cannot bind to bind {args.bind}:{port}.", file=sys.stderr)
                 sys.exit(1)
             else:
                 print(f"cheese: {e}", file=sys.stderr)
                 sys.exit(1)
 
-    print(f"Serving '{args.directory}' on \033[1mhttp://{args.address}:{port}/\033[0m")
+    print(f"Serving '{args.directory}' on \033[1mhttp://{args.bind}:{port}/\033[0m")
 
     # Serve with graceful shutdown
     try:
